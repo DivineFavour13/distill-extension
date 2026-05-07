@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distill</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <!-- ── Header ───────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">Distill</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Open settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Page Info ─────────────────────────────────────── -->
+  <div class="page-info" id="pageInfo">
+    <div class="page-favicon" id="pageFavicon"></div>
+    <div class="page-title" id="pageTitle">Loading...</div>
+  </div>
+
+  <!-- ── Main ─────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Style Pills -->
+    <div class="style-pills" id="stylePills" role="radiogroup" aria-label="Summary style">
+      <button class="pill active" data-style="standard" role="radio" aria-checked="true">Standard</button>
+      <button class="pill" data-style="brief" role="radio" aria-checked="false">Brief</button>
+      <button class="pill" data-style="detailed" role="radio" aria-checked="false">Detailed</button>
+      <button class="pill" data-style="eli5" role="radio" aria-checked="false">ELI5</button>
+    </div>
+
+    <!-- ── Idle State ──────────────────────────────────── -->
+    <div class="state" id="stateIdle">
+      <div class="idle-art">
+        <div class="idle-rings">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+        </div>
+        <div class="idle-icon">◈</div>
+      </div>
+      <p class="idle-label">Ready to distill this page</p>
+      <button class="btn-primary" id="summarizeBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M4 6h16M4 10h12M4 14h8M4 18h6"/>
+        </svg>
+        Summarize Page
+      </button>
+    </div>
+
+    <!-- ── Loading State ───────────────────────────────── -->
+    <div class="state hidden" id="stateLoading">
+      <div class="loader-wrap">
+        <div class="loader">
+          <div class="loader-bar"></div>
+          <div class="loader-bar"></div>
+          <div class="loader-bar"></div>
+          <div class="loader-bar"></div>
+          <div class="loader-bar"></div>
+        </div>
+        <p class="loader-text" id="loaderText">Extracting content…</p>
+      </div>
+    </div>
+
+    <!-- ── Error State ─────────────────────────────────── -->
+    <div class="state hidden" id="stateError">
+      <div class="error-icon">⚠</div>
+      <p class="error-message" id="errorMessage">Something went wrong.</p>
+      <div class="error-actions">
+        <button class="btn-secondary" id="retryBtn">Try Again</button>
+        <button class="btn-ghost" id="errorSettingsBtn">Settings</button>
+      </div>
+    </div>
+
+    <!-- ── No Key State ────────────────────────────────── -->
+    <div class="state hidden" id="stateNoKey">
+      <div class="nokey-icon">🔑</div>
+      <p class="nokey-title">Add your API key</p>
+      <p class="nokey-desc">Distill needs an Anthropic API key to generate summaries. Your key is stored securely on your device.</p>
+      <button class="btn-primary" id="goSettingsBtn">Open Settings</button>
+    </div>
+
+    <!-- ── Result State ────────────────────────────────── -->
+    <div class="state hidden" id="stateResult">
+
+      <!-- Meta bar -->
+      <div class="meta-bar">
+        <span class="meta-chip" id="metaTime">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+          <span id="metaTimeVal">—</span>
+        </span>
+        <span class="meta-chip" id="metaWords">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span id="metaWordsVal">—</span>
+        </span>
+        <span class="meta-chip sentiment-chip" id="metaSentiment">
+          <span id="metaSentimentVal">—</span>
+        </span>
+        <span class="meta-chip cache-chip hidden" id="cacheChip" title="Loaded from cache">
+          ⚡ Cached
+        </span>
+      </div>
+
+      <!-- Summary -->
+      <div class="result-section">
+        <h3 class="section-title">Summary</h3>
+        <p class="summary-text" id="summaryText"></p>
+      </div>
+
+      <!-- Bullet Points -->
+      <div class="result-section" id="bulletsSection">
+        <h3 class="section-title">Key Points</h3>
+        <ul class="bullets" id="bulletsList"></ul>
+      </div>
+
+      <!-- Insights -->
+      <div class="result-section" id="insightsSection">
+        <h3 class="section-title">Insights</h3>
+        <ul class="insights" id="insightsList"></ul>
+      </div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <button class="btn-icon-label" id="copyBtn" title="Copy summary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Copy
+        </button>
+        <button class="btn-icon-label" id="highlightBtn" title="Highlight key phrases on page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          <span id="highlightBtnLabel">Highlight</span>
+        </button>
+        <button class="btn-icon-label" id="refreshBtn" title="Re-summarize">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.52"/>
+          </svg>
+          Re-run
+        </button>
+      </div>
+
+      <!-- Chat Section -->
+      <div class="chat-section" id="chatSection">
+        <div class="chat-divider">
+          <span class="chat-divider-label">Ask about this page</span>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-row">
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-input"
+            placeholder="Ask anything about this page…"
+            autocomplete="off"
+            maxlength="300"
+          />
+          <button class="chat-send-btn" id="chatSendBtn" aria-label="Send question">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
